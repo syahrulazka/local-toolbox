@@ -1,0 +1,4 @@
+nicegui
+pillow
+pymupdf
+openpyxl
