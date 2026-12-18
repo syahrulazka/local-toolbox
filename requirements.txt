@@ -2,3 +2,4 @@ nicegui
 pillow
 pymupdf
 openpyxl
+pdf2docx

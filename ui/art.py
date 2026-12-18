@@ -7,7 +7,7 @@ from __future__ import annotations
 
 STROKE = '#c9ced6'
 ARROW = '#9aa1ac'
-TINT = {'pdf': '#fde2e4', 'image': '#ffedd5', 'sheet': '#dcfce7', 'csv': '#e2e8f0'}
+TINT = {'word': '#dbeafe', 'pdf': '#fde2e4', 'image': '#ffedd5', 'sheet': '#dcfce7', 'csv': '#e2e8f0'}
 
 # document outline in a 60 x 76 box (folded top-right corner)
 _DOC = 'M8 2h30l20 20v46a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z'
@@ -21,6 +21,12 @@ def _glyph(kind: str) -> str:
                 '<rect x="9" y="46" width="34" height="16" rx="4" fill="#dc2626"/>'
                 '<text x="26" y="58" text-anchor="middle" font-family="Roboto, Arial, sans-serif" '
                 'font-weight="700" font-size="11" fill="#fff">PDF</text>')
+    if kind == 'word':
+        return ('<rect x="12" y="28" width="34" height="3.5" rx="1.75" fill="#bfdbfe"/>'
+                '<rect x="12" y="35" width="26" height="3.5" rx="1.75" fill="#bfdbfe"/>'
+                '<rect x="7" y="46" width="38" height="16" rx="4" fill="#2563eb"/>'
+                '<text x="26" y="58" text-anchor="middle" font-family="Roboto, Arial, sans-serif" '
+                'font-weight="700" font-size="10.5" fill="#fff">DOCX</text>')
     if kind == 'image':
         return ('<rect x="12" y="28" width="34" height="28" rx="4" fill="#fff7ed" stroke="#f59e0b" stroke-width="2.5"/>'
                 '<circle cx="37" cy="36" r="3.5" fill="#f59e0b"/>'
@@ -63,6 +69,13 @@ SCENES = {
     'image_to_pdf': lambda: doc('image', 30, 8, 0.95, -8) + doc('image', 20, 26, 0.95)
     + _arrow(96, 65) + doc('pdf', 140, 14, 1.3),
     'csv_to_excel': lambda: doc('csv', 26, 14, 1.3) + _arrow(108, 65) + doc('sheet', 142, 14, 1.3),
+    'merge_pdf': lambda: doc('pdf', 30, 4, 0.95, -8) + doc('pdf', 20, 24, 0.95)
+    + _arrow(96, 65) + doc('pdf', 140, 14, 1.3),
+    'split_pdf': lambda: doc('pdf', 22, 14, 1.3) + _arrow(104, 65)
+    + doc('pdf', 136, 24, 0.8) + doc('pdf', 174, 24, 0.8),
+    'rotate_pdf': lambda: doc('pdf', 26, 14, 1.3) + _arrow(108, 65) + doc('pdf', 152, 22, 1.0, 90),
+    'compress_pdf': lambda: doc('pdf', 22, 10, 1.4) + _arrow(112, 65) + doc('pdf', 156, 38, 0.8),
+    'pdf_to_word': lambda: doc('pdf', 26, 14, 1.3) + _arrow(108, 65) + doc('word', 142, 14, 1.3),
     'image_compress': lambda: doc('image', 22, 10, 1.4) + _arrow(112, 65) + doc('image', 156, 38, 0.8),
 }
 

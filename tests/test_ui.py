@@ -31,7 +31,7 @@ def png_bytes(color):
 async def test_home_cards_and_search(user: User):
     await user.open('/')
     await user.should_see('What do you want to do?')
-    for title in ('PDF to image', 'Image to PDF', 'CSV to Excel', 'Compress images'):
+    for title in ('Merge PDF', 'Split PDF', 'Compress PDF', 'Rotate PDF', 'PDF to Word', 'PDF to image', 'Image to PDF', 'CSV to Excel', 'Compress images'):
         await user.should_see(title)
     user.find(ui.input).type('excel')
     await user.should_see(marker='card/csv-to-excel')
@@ -141,3 +141,52 @@ async def test_image_compress_flow(user: User):
     resp = await user.download.next()
     assert Image.open(io.BytesIO(resp.content)).format == 'JPEG'
     assert len(resp.content) < len(big.getvalue())
+
+
+async def test_merge_pdf_flow(user: User):
+    def one_page(text):
+        doc = fitz.open()
+        doc.new_page().insert_text((50, 50), text)
+        return doc.tobytes()
+    await user.open('/merge-pdf')
+    await upload(user, 'a.pdf', one_page('first'), 'application/pdf')
+    await upload(user, 'b.pdf', one_page('second'), 'application/pdf')
+    await user.should_see('2 files')
+    user.find(marker='turun-0').click()  # b.pdf first
+    user.find(kind=ui.button, content='Merge PDF').click()
+    await user.should_see('Download')
+    user.find('Download').click()
+    resp = await user.download.next()
+    with fitz.open(stream=resp.content, filetype='pdf') as doc:
+        assert [p.get_text().strip() for p in doc] == ['second', 'first']
+
+
+async def test_split_rotate_compress_pages(user: User):
+    """Each single-PDF tool: upload -> action -> result -> download a valid file."""
+    src = pdf_bytes(3)
+    for route, action, check in (
+        ('/split-pdf', 'Split PDF', lambda b: fitz.open(stream=b, filetype='pdf').page_count == 3),
+        ('/rotate-pdf', 'Rotate PDF', lambda b: [p.rotation for p in fitz.open(stream=b, filetype='pdf')] == [90] * 3),
+        ('/compress-pdf', 'Compress PDF', lambda b: fitz.open(stream=b, filetype='pdf').page_count == 3),
+    ):
+        await user.open(route)
+        await upload(user, 'doc.pdf', src, 'application/pdf')
+        await user.should_see('3 pages')
+        user.find(kind=ui.button, content=action).click()
+        await user.should_see('Download')
+        user.find('Download').click()
+        resp = await user.download.next()
+        assert check(resp.content), route
+
+
+async def test_pdf_to_word_flow(user: User):
+    from docx import Document
+    await user.open('/pdf-to-word')
+    await upload(user, 'laporan.pdf', pdf_bytes(2), 'application/pdf')
+    await user.should_see('2 pages')
+    user.find(kind=ui.button, content='Convert to Word').click()
+    await user.should_see('Download', retries=20)
+    user.find('Download').click()
+    resp = await user.download.next()
+    text = '\n'.join(p.text for p in Document(io.BytesIO(resp.content)).paragraphs)
+    assert 'Hal 1' in text and 'Hal 2' in text

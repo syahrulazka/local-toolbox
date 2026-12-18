@@ -30,6 +30,16 @@ class Tool:
 
 
 TOOLS = [
+    Tool('Merge PDF', 'Combine several PDFs into one file, in the order you choose.', 'merge_pdf',
+         '/merge-pdf', 'modules.merge_pdf.page'),
+    Tool('Split PDF', 'Take out the pages you need, or save every page as its own PDF.', 'split_pdf',
+         '/split-pdf', 'modules.split_pdf.page'),
+    Tool('Compress PDF', 'Make PDFs smaller by shrinking the images inside them.', 'compress_pdf',
+         '/compress-pdf', 'modules.compress_pdf.page'),
+    Tool('Rotate PDF', 'Turn pages that were scanned sideways or upside down.', 'rotate_pdf',
+         '/rotate-pdf', 'modules.rotate_pdf.page'),
+    Tool('PDF to Word', 'Turn a PDF into an editable Word document (.docx).', 'pdf_to_word',
+         '/pdf-to-word', 'modules.pdf_to_word.page'),
     Tool('PDF to image', 'Turn every page of a PDF into a JPG or PNG image.', 'pdf_to_image',
          '/pdf-to-image', 'modules.pdf_to_image.page'),
     Tool('Image to PDF', 'Combine photos and images into a single PDF.', 'image_to_pdf',
