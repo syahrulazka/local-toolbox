@@ -58,6 +58,15 @@ def _arrow(x: float, y: float) -> str:
             'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
+def _frame(x: float, y: float, w: float, h: float) -> str:
+    """Dashed selection box with corner handles, for the resize scene."""
+    handles = ''.join(f'<rect x="{cx - 4}" y="{cy - 4}" width="8" height="8" rx="2" fill="#fff" '
+                      f'stroke="#2563eb" stroke-width="2.5"/>'
+                      for cx in (x, x + w) for cy in (y, y + h))
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" stroke="#2563eb" '
+            f'stroke-width="2.5" stroke-dasharray="6 5"/>{handles}')
+
+
 def _svg(body: str, width: str, view: str = '0 0 220 116') -> str:
     return (f'<svg viewBox="{view}" width="{width}" role="img" aria-hidden="true" '
             f'xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible">{body}</svg>')
@@ -77,6 +86,9 @@ SCENES = {
     'compress_pdf': lambda: doc('pdf', 22, 10, 1.4) + _arrow(112, 65) + doc('pdf', 156, 38, 0.8),
     'pdf_to_word': lambda: doc('pdf', 26, 14, 1.3) + _arrow(108, 65) + doc('word', 142, 14, 1.3),
     'image_compress': lambda: doc('image', 22, 10, 1.4) + _arrow(112, 65) + doc('image', 156, 38, 0.8),
+    'image_resize': lambda: doc('image', 30, 32, 0.8) + _arrow(94, 65)
+    + doc('image', 150, 10, 1.25) + _frame(136, 4, 90, 108),
+    'excel_to_csv': lambda: doc('sheet', 26, 14, 1.3) + _arrow(108, 65) + doc('csv', 142, 14, 1.3),
 }
 
 

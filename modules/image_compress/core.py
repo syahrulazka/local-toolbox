@@ -121,7 +121,7 @@ def compress(data: bytes, name: str, level: str = 'rekomendasi', max_side: int |
     return Result(f'{stem}_compressed.{ext}', new, _MIME[ext], len(data), img.width, img.height)
 
 
-def bundle(results: list[Result]) -> tuple[str, bytes, str]:
+def bundle(results: list[Result], zip_name: str = 'compressed_images.zip') -> tuple[str, bytes, str]:
     """One result -> the image itself; several -> a ZIP with unique names."""
     if not results:
         raise CompressError('Add at least one image.')
@@ -138,4 +138,4 @@ def bundle(results: list[Result]) -> tuple[str, bytes, str]:
                 fname, n = f'{stem}_{n}.{ext}', n + 1
             used.add(fname)
             zf.writestr(fname, r.data)
-    return 'compressed_images.zip', buf.getvalue(), 'application/zip'
+    return zip_name, buf.getvalue(), 'application/zip'

@@ -31,7 +31,7 @@ def png_bytes(color):
 async def test_home_cards_and_search(user: User):
     await user.open('/')
     await user.should_see('What do you want to do?')
-    for title in ('Merge PDF', 'Split PDF', 'Compress PDF', 'Rotate PDF', 'PDF to Word', 'PDF to image', 'Image to PDF', 'CSV to Excel', 'Compress images'):
+    for title in ('Merge PDF', 'Split PDF', 'Compress PDF', 'Rotate PDF', 'PDF to Word', 'PDF to image', 'Image to PDF', 'CSV to Excel', 'Excel to CSV', 'Compress images', 'Resize image'):
         await user.should_see(title)
     user.find(ui.input).type('excel')
     await user.should_see(marker='card/csv-to-excel')
@@ -190,3 +190,38 @@ async def test_pdf_to_word_flow(user: User):
     resp = await user.download.next()
     text = '\n'.join(p.text for p in Document(io.BytesIO(resp.content)).paragraphs)
     assert 'Hal 1' in text and 'Hal 2' in text
+
+
+async def test_resize_image_flow(user: User):
+    buf = io.BytesIO()
+    Image.new('RGB', (400, 200), 'red').save(buf, 'PNG')
+    await user.open('/resize-image')
+    await upload(user, 'foto.png', buf.getvalue(), 'image/png')
+    await user.should_see('400 × 200 px', retries=10)
+    user.find(kind=ui.number, content='Width').type('100')
+    user.find(kind=ui.button, content='Resize images').click()
+    await user.should_see('400 × 200 px → 100 × 50 px')
+    user.find('Download').click()
+    resp = await user.download.next()
+    assert Image.open(io.BytesIO(resp.content)).size == (100, 50)
+
+
+async def test_excel_to_csv_flow(user: User):
+    from openpyxl import Workbook
+    wb = Workbook()
+    wb.active.title = 'Jan'
+    wb.active.append(['a', 1.5])
+    wb.create_sheet('Feb').append(['b', 2])
+    buf = io.BytesIO()
+    wb.save(buf)
+    await user.open('/excel-to-csv')
+    await upload(user, 'buku.xlsx', buf.getvalue(),
+                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    await user.should_see('2 sheets')
+    sep = next(t for t in user.find(ui.toggle).elements if 'semicolon' in t.options)
+    sep.value = 'semicolon'
+    user.find(kind=ui.button, content='Convert to CSV').click()
+    await user.should_see('Download')
+    user.find('Download').click()
+    resp = await user.download.next()
+    assert resp.content == 'a;1,5\r\n'.encode()

@@ -46,8 +46,12 @@ TOOLS = [
          '/image-to-pdf', 'modules.image_to_pdf.page'),
     Tool('CSV to Excel', 'Convert CSV to Excel without breaking IDs or phone numbers.', 'csv_to_excel',
          '/csv-to-excel', 'modules.csv_to_excel.page'),
+    Tool('Excel to CSV', 'Save a sheet, or every sheet, of an Excel workbook as CSV.', 'excel_to_csv',
+         '/excel-to-csv', 'modules.excel_to_csv.page'),
     Tool('Compress images', 'Make JPG, PNG and WEBP files smaller while keeping them sharp.',
          'image_compress', '/compress-images', 'modules.image_compress.page'),
+    Tool('Resize image', 'Change the width and height of images in pixels or percent.', 'image_resize',
+         '/resize-image', 'modules.image_resize.page'),
 ]
 TOOLS_BY_ROUTE = {t.route: t for t in TOOLS}
 

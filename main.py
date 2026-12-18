@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib
 import os
+from pathlib import Path
 
 from nicegui import ui
 
@@ -14,6 +15,7 @@ from ui import theme
 
 HOST = '127.0.0.1'
 PORT = int(os.environ.get('TOOLBOX_PORT', '8080'))
+ICON = Path(__file__).parent / 'assets' / 'icon.svg'
 
 
 @ui.page('/', title=theme.APP_NAME)
@@ -73,4 +75,4 @@ for _tool in theme.TOOLS:
 
 if __name__ in {'__main__', '__mp_main__'}:
     ui.run(host=HOST, port=PORT, title=theme.APP_NAME, reload=False, show=False,
-           language='en-US', reconnect_timeout=30)
+           language='en-US', reconnect_timeout=30, favicon=ICON)
